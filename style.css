@@ -244,7 +244,7 @@ h4{font-weight:500;font-size:.9375rem;letter-spacing:.08em;text-transform:upperc
 /* Kartet øverst i hotelloversikten */
 .hotell-kart-ramme{margin:1.5rem 0 2rem}
 .hotell-kart{height:28rem;background:#E9E5DF;border:1px solid var(--tynn);position:relative;z-index:0;isolation:isolate;font:inherit}
-.hotell-kart .leaflet-tile-pane{filter:sepia(.18) saturate(.9)}
+.hotell-kart .leaflet-tile-pane{filter:grayscale(.55) sepia(.2) contrast(.92) brightness(1.04)}   /* demper fargene i OpenStreetMap-kartet */
 .kart-forklaring{display:flex;flex-wrap:wrap;align-items:center;gap:.35rem 1.5rem;margin-top:.75rem;font-size:.875rem}
 .kart-forklaring > span{display:inline-flex;align-items:center;gap:.45rem}
 .prikk{display:inline-block;width:14px;height:14px;border-radius:50%;border:2px solid #fff;box-shadow:0 0 0 1px rgba(0,0,0,.12)}

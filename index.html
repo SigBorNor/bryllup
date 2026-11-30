@@ -725,9 +725,10 @@ const visHotellKart = (() => {
     const b = C.hotellKart.bryllup;
     kart = L.map(el, { scrollWheelZoom: false, dragging: !L.Browser.mobile, zoomSnap: 0.25, attributionControl: true });
     kart.attributionControl.setPrefix(false);
-    L.tileLayer("https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png", {
-      subdomains: "abcd", maxZoom: 19,
-      attribution: '© <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a> © <a href="https://carto.com/attributions" target="_blank" rel="noopener">CARTO</a>'
+    // Bakgrunnskart fra OpenStreetMap (gratis, uten nøkkel; krediteringen må stå). Fargene dempes i style.css.
+    L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", {
+      maxZoom: 19,
+      attribution: '© <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a>'
     }).addTo(kart);
     const punkter = [[b.lat, b.lng]], merker = [];
     C.hoteller.forEach((h, i) => {
