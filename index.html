@@ -653,6 +653,7 @@ const overnattingHtml = b => {
   $("#hotellInnhold").innerHTML = `<p class="ingress">${liste(b.hotellTekst).map(esc).join(" ")}</p>
     <figure class="hotell-kart-ramme">
       <div class="hotell-kart" id="hotellKart" role="region" aria-label="Kart over hotellene"></div>
+      <div class="kart-boks" id="kartBoks" hidden></div>
       <figcaption class="kart-forklaring">
         <span><i class="prikk avtale" aria-hidden="true"></i>Hoteller med avtale</span>
         <span><i class="prikk andre" aria-hidden="true"></i>Andre hoteller</span>
@@ -731,21 +732,43 @@ const visHotellKart = (() => {
       attribution: '© <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a>'
     }).addTo(kart);
     const punkter = [[b.lat, b.lng]], merker = [];
+    // Infoboksen: ligger over kartet (ikke inni det), så den ikke klippes i kanten.
+    // På PC vises den når musepekeren er over et hotell, og den blir stående mens pekeren er i boksen.
+    const boks = $("#kartBoks");
+    let timer;
+    const skjul = () => { clearTimeout(timer); boks.hidden = true; };
+    const skjulSnart = () => { clearTimeout(timer); timer = setTimeout(skjul, 300); };
+    const visBoks = m => {
+      clearTimeout(timer);
+      boks.innerHTML = m.info + (hover ? "" : '<button type="button" class="kart-lukk" aria-label="Lukk">×</button>');
+      boks.hidden = false;
+      const pt = kart.latLngToContainerPoint(m.getLatLng());
+      const bredde = boks.offsetWidth, hoyde = boks.offsetHeight, rammeB = el.offsetWidth;
+      const over = pt.y - hoyde - 14 >= -40;   // helst over prikken, ellers under
+      boks.style.left = Math.max(0, Math.min(rammeB - bredde, pt.x - bredde / 2)) + "px";
+      boks.style.top = (over ? pt.y - hoyde - 14 : pt.y + 14) + "px";
+      boks.classList.toggle("under", !over);
+    };
+    boks.addEventListener("mouseenter", () => clearTimeout(timer));
+    boks.addEventListener("mouseleave", () => hover && skjulSnart());
+    boks.addEventListener("click", e => { if (e.target.closest(".kart-lukk")) skjul(); });
     C.hoteller.forEach((h, i) => {
       if (h.lat == null) return;
       punkter.push([h.lat, h.lng]);
       const m = L.circleMarker([h.lat, h.lng], {
-        radius: 8, weight: 2, color: "#fff", fillColor: h.avtaleOmrade ? FARGE.avtale : FARGE.andre, fillOpacity: 1
+        radius: 8, weight: 2, color: "#fff", bubblingMouseEvents: false, fillColor: h.avtaleOmrade ? FARGE.avtale : FARGE.andre, fillOpacity: 1
       }).addTo(kart);
       m.ekte = L.latLng(h.lat, h.lng); merker.push(m);
       const avstand = Math.round(km(h, b));
-      const info = `<strong>${esc(h.navn)}</strong><span class="kart-sted">${esc(h.sted)} · ca. ${avstand} km fra Krogerup</span>
-        <span class="kart-avtale"><b>${h.avtaleOmrade ? "Avtale" : "Pris"}:</b> ${esc(h.avtale)}</span>`;
+      m.info = `<strong>${esc(h.navn)}</strong><span class="kart-sted">${esc(h.sted)} · ca. ${avstand} km fra Krogerup</span>
+        ${h.avtaleOmrade ? `<span class="kart-avtale"><b>Avtale:</b> ${esc(h.avtale)}</span>` : ""}
+        <a class="kart-mer" href="#hotell-${i}" data-tilhotell="${i}">Se detaljer ↓</a>`;
       if (hover) {
-        m.bindTooltip(info + '<span class="kart-mer">Klikk for detaljer</span>', { direction: "auto", className: "kart-info", opacity: 1 });
+        m.on("mouseover", () => visBoks(m));
+        m.on("mouseout", skjulSnart);
         m.on("click", () => tilKort(i));
       } else {
-        m.bindPopup(info + `<a class="kart-mer" href="#hotell-${i}" data-tilhotell="${i}">Se detaljer ↓</a>`, { className: "kart-info", maxWidth: 250 });
+        m.on("click", e => { L.DomEvent.stopPropagation(e); visBoks(m); });
       }
     });
     // Hjertet der bryllupet er
@@ -775,11 +798,12 @@ const visHotellKart = (() => {
       merker.forEach((m, i) => m.setLatLng(kart.containerPointToLatLng(p[i])));
     };
     kart.on("zoomend", spre);
+    kart.on("movestart zoomstart click", skjul);
     kart.fitBounds(punkter, { paddingTopLeft: [40, 60], paddingBottomRight: [40, 50] });
     spre();
-    el.addEventListener("click", e => {
+    boks.addEventListener("click", e => {
       const lenke = e.target.closest("[data-tilhotell]");
-      if (lenke) { e.preventDefault(); tilKort(lenke.dataset.tilhotell); }
+      if (lenke) { e.preventDefault(); skjul(); tilKort(lenke.dataset.tilhotell); }
     });
   }
   return async () => {
