@@ -206,39 +206,51 @@ const C = {
   // Hotellene i bolken «Hoteller og rabattordning».
   // avtaleOmrade: true gjør at hotellet vises under «Hoteller med avtale». De andre vises under «Andre hoteller».
   // Innenfor hver gruppe vises hotellene i rekkefølgen her (nærmest Humlebæk først).
+  // lat/lng: plasseringen på kartet øverst i hotelloversikten. Uten lat/lng vises hotellet bare i listen.
   // avtale: hva hotellet tilbyr gjestene våre. booking: hvordan gjestene bestiller.
   // kart: det som skal søkes opp i Google Maps (navn og adresse).
+  // Kartet øverst i hotelloversikten: hotellene med avtale og de andre i hver sin farge, og et hjerte der bryllupet er.
+  hotellKart: {
+    bryllup: { navn: "Humlebæk", info: "Her er bryllupet, på Krogerup Højskole.", lat: 55.9735247, lng: 12.5342723 }
+  },
+
   hoteller: [
     { navn: "Hotel Villa Brinkly", sted: "Snekkersten", avtaleOmrade: true,
       tekst: "Lite og hyggelig hotell med ti rom, skog i bakhagen og tre minutter å gå til vannet.",
       avtale: "10 % rabatt ved to netter og 15 % ved tre netter.",
       booking: "Detaljer kommer.",
-      nettside: "https://www.brinkly.dk/", kart: "Hotel Villa Brinkly, Strandvejen 258, 3070 Snekkersten" },
+      nettside: "https://www.brinkly.dk/", kart: "Hotel Villa Brinkly, Strandvejen 258, 3070 Snekkersten",
+      lat: 56.0018928, lng: 12.5727224 },
     { navn: "Hotel Frihavnen", sted: "Nordhavn, København", avtaleOmrade: true,
       tekst: "I Nordhavn i København, seks minutter å gå fra Nordhavn stasjon.",
       avtale: "1550 kr per natt for standard dobbeltrom, samme pris alle netter 14.–18. juli. Frokost kommer i tillegg (200 kr per person per natt). Gratis avbestilling frem til 24 timer før ankomst.",
       booking: "Send en e-post til hello@hotelfrihavnen.dk. Skriv hvilke netter dere vil bo, og at dere skal i bryllupet til Sofie og Sigve.",
-      nettside: "https://hotelfrihavnen.dk/", kart: "Hotel Frihavnen, Århusgade 124B, 2150 Nordhavn" },
+      nettside: "https://hotelfrihavnen.dk/", kart: "Hotel Frihavnen, Århusgade 124B, 2150 Nordhavn",
+      lat: 55.7088, lng: 12.5935 },
     { navn: "Comwell Copenhagen Portside", sted: "Nordhavn, København", avtaleOmrade: true,
       tekst: "Ved vannet i Nordhavn, to minutter fra metrostasjonen Orientkaj. Restaurant, bar og treningsrom.",
       avtale: "15.–18. juli: 1398 kr for én person og 1598 kr for to per natt, med frokost. Samme pris alle netter.",
       booking: "Med bookingkode. Koden kommer. Bestill senest 30 dager før ankomst for å få avtaleprisen.",
-      nettside: "https://comwell.com/", kart: "Comwell Copenhagen Portside, Alexandriagade 1, 2150 Nordhavn" },
+      nettside: "https://comwell.com/", kart: "Comwell Copenhagen Portside, Alexandriagade 1, 2150 Nordhavn",
+      lat: 55.7114, lng: 12.5966 },
     { navn: "Hotel Nybogaard", sted: "Kvistgård, ved Humlebæk",
       tekst: "Gammel herregård ved Simon's Golf Club, like innenfor Humlebæk. Hotellgjester kan bestille starttid på golfbanen.",
       avtale: "Ingen rabatt, men hotellet hadde åtte ledige rom bryllupshelgen da vi spurte: dobbeltrom 1450 kr og suiter 1850 kr per natt. Frokost kommer i tillegg.",
       booking: "Bestill på hotellets nettside. Det er få rom, så bestill tidlig.",
-      nettside: "https://www.nybogaard.dk/", kart: "Hotel Nybogaard, Nybovej 5, 3490 Kvistgård" },
+      nettside: "https://www.nybogaard.dk/", kart: "Hotel Nybogaard, Nybovej 5, 3490 Kvistgård",
+      lat: 55.973618, lng: 12.496882 },
     { navn: "Hotel Hamlet", sted: "Helsingør",
       tekst: "Midt i Helsingør, nær togstasjonen.",
       avtale: "Ingen rabatt i høysesongen.",
       booking: "Bestill på hotellets nettside.",
-      nettside: "https://hotelhamlet.dk/", kart: "Hotel Hamlet, Bramstræde 5, 3000 Helsingør" },
+      nettside: "https://hotelhamlet.dk/", kart: "Hotel Hamlet, Bramstræde 5, 3000 Helsingør",
+      lat: 56.0340, lng: 12.6130 },
     { navn: "Rungstedgaard", sted: "Rungsted Kyst",
       tekst: "Stort hotell ved Strandvejen, mellom Humlebæk og København.",
       avtale: "Ingen rabatt i høysesongen.",
       booking: "Bestill på hotellets nettside.",
-      nettside: "https://www.rungstedgaard.dk/", kart: "Rungstedgaard, Rungsted Strandvej 107, 2960 Rungsted Kyst" }
+      nettside: "https://www.rungstedgaard.dk/", kart: "Rungstedgaard, Rungsted Strandvej 107, 2960 Rungsted Kyst",
+      lat: 55.8816667, lng: 12.5430556 }
   ],
 
   // Kartet er et Google My Maps-kart. Punktene endres i Google My Maps, ikke her.
@@ -617,7 +629,7 @@ $("#forDager").innerHTML = C.dager.filter(d => d.forDagen).map(d => `
 
 const kartSok = q => "https://www.google.com/maps/search/?api=1&query=" + encodeURIComponent(q);
 const hotellKort = h => `
-    <li class="hotell">
+    <li class="hotell" id="hotell-${C.hoteller.indexOf(h)}">
       <p class="kort-dag">${esc(h.sted)}</p>
       <h4>${esc(h.navn)}</h4>
       <p>${esc(h.tekst)}</p>
@@ -638,7 +650,17 @@ const hotellHtml = () =>
   hotellGruppe("Hoteller med avtale", C.hoteller.filter(h => h.avtaleOmrade)) +
   hotellGruppe("Andre hoteller", C.hoteller.filter(h => !h.avtaleOmrade));
 const overnattingHtml = b => {
-  $("#hotellInnhold").innerHTML = `<p class="ingress">${liste(b.hotellTekst).map(esc).join(" ")}</p>${hotellHtml()}`;
+  $("#hotellInnhold").innerHTML = `<p class="ingress">${liste(b.hotellTekst).map(esc).join(" ")}</p>
+    <figure class="hotell-kart-ramme">
+      <div class="hotell-kart" id="hotellKart" role="region" aria-label="Kart over hotellene"></div>
+      <figcaption class="kart-forklaring">
+        <span><i class="prikk avtale" aria-hidden="true"></i>Hoteller med avtale</span>
+        <span><i class="prikk andre" aria-hidden="true"></i>Andre hoteller</span>
+        <span><svg class="forklaring-hjerte" viewBox="0 0 64 80" aria-hidden="true"><use href="#hjerte" width="64" height="80"/></svg>Humlebæk, der bryllupet er</span>
+        <span class="kart-hint muted"><span class="kun-hover">Hold musepekeren over et hotell for å se mer.</span><span class="kun-touch">Trykk på et hotell for å se mer.</span></span>
+      </figcaption>
+    </figure>
+    ${hotellHtml()}`;
   return overnattingInnhold(b);
 };
 const overnattingInnhold = b => `
@@ -676,6 +698,98 @@ $("#tipsListe").innerHTML = C.tips.liste.map(t => `
     ${[...(t.lenke ? [t] : []), ...liste(t.lenker)].map(l => `<p><a href="${esc(l.lenke)}" target="_blank" rel="noopener">${esc(l.lenkeTekst || "Les mer")} ↗</a></p>`).join("")}
   </li>`).join("");
 
+/* ============ Hotellkart (Leaflet, lastes først når hotelloversikten åpnes) ============ */
+const visHotellKart = (() => {
+  let kart, laster;
+  const lastLeaflet = () => laster ||= new Promise((ok, feil) => {
+    const css = document.createElement("link");
+    css.rel = "stylesheet"; css.href = "vendor/leaflet/leaflet.css";
+    const js = document.createElement("script");
+    js.src = "vendor/leaflet/leaflet.js"; js.onload = ok; js.onerror = feil;
+    document.head.append(css, js);
+  });
+  const FARGE = { avtale: "#4F7356", andre: "#B08A6E" };
+  const km = (a, b) => {   // avstand i luftlinje
+    const r = x => x * Math.PI / 180, dLat = r(b.lat - a.lat), dLng = r(b.lng - a.lng);
+    const h = Math.sin(dLat / 2) ** 2 + Math.cos(r(a.lat)) * Math.cos(r(b.lat)) * Math.sin(dLng / 2) ** 2;
+    return 6371 * 2 * Math.asin(Math.sqrt(h));
+  };
+  const tilKort = i => {
+    const kortet = $("#hotell-" + i);
+    if (!kortet) return;
+    kortet.scrollIntoView({ behavior: redusert ? "auto" : "smooth", block: "start" });
+    kortet.classList.remove("blink"); void kortet.offsetWidth; kortet.classList.add("blink");
+  };
+  function lag(el) {
+    const hover = matchMedia("(hover: hover)").matches;
+    const b = C.hotellKart.bryllup;
+    kart = L.map(el, { scrollWheelZoom: false, dragging: !L.Browser.mobile, zoomSnap: 0.25, attributionControl: true });
+    kart.attributionControl.setPrefix(false);
+    L.tileLayer("https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png", {
+      subdomains: "abcd", maxZoom: 19,
+      attribution: '© <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a> © <a href="https://carto.com/attributions" target="_blank" rel="noopener">CARTO</a>'
+    }).addTo(kart);
+    const punkter = [[b.lat, b.lng]], merker = [];
+    C.hoteller.forEach((h, i) => {
+      if (h.lat == null) return;
+      punkter.push([h.lat, h.lng]);
+      const m = L.circleMarker([h.lat, h.lng], {
+        radius: 8, weight: 2, color: "#fff", fillColor: h.avtaleOmrade ? FARGE.avtale : FARGE.andre, fillOpacity: 1
+      }).addTo(kart);
+      m.ekte = L.latLng(h.lat, h.lng); merker.push(m);
+      const avstand = Math.round(km(h, b));
+      const info = `<strong>${esc(h.navn)}</strong><span class="kart-sted">${esc(h.sted)} · ca. ${avstand} km fra Krogerup</span>
+        <span class="kart-avtale"><b>${h.avtaleOmrade ? "Avtale" : "Pris"}:</b> ${esc(h.avtale)}</span>`;
+      if (hover) {
+        m.bindTooltip(info + '<span class="kart-mer">Klikk for detaljer</span>', { direction: "auto", className: "kart-info", opacity: 1 });
+        m.on("click", () => tilKort(i));
+      } else {
+        m.bindPopup(info + `<a class="kart-mer" href="#hotell-${i}" data-tilhotell="${i}">Se detaljer ↓</a>`, { className: "kart-info", maxWidth: 250 });
+      }
+    });
+    // Hjertet der bryllupet er
+    const hjerte = L.divIcon({ className: "kart-hjerte", iconSize: [28, 28], iconAnchor: [14, 14],
+      html: '<svg viewBox="0 0 64 80" aria-hidden="true"><use href="#hjerte" width="64" height="80"/></svg>' });
+    L.marker([b.lat, b.lng], { icon: hjerte, keyboard: false, interactive: false, zIndexOffset: 1000 }).addTo(kart)
+      .bindTooltip(`<strong>${esc(b.navn)}</strong>`, { permanent: true, direction: "right", offset: [12, 0], className: "kart-navn" });
+    // Hoteller som ligger så tett at prikkene dekker hverandre (eller hjertet), skyves litt fra hverandre på skjermen.
+    // Den ekte plasseringen endres ikke, og ved innzooming står de der de skal.
+    const spre = () => {
+      merker.forEach(m => m.setLatLng(m.ekte));
+      const midt = kart.latLngToContainerPoint([b.lat, b.lng]);
+      const p = merker.map(m => kart.latLngToContainerPoint(m.ekte));
+      for (let runde = 0; runde < 30; runde++) {
+        let flyttet = false;
+        for (let i = 0; i < p.length; i++) {
+          for (let j = i + 1; j < p.length; j++) {
+            let d = p[j].subtract(p[i]), l = d.distanceTo([0, 0]);
+            if (l < 19) { if (l < .5) { d = L.point(1, 0); l = 1; }
+              const skyv = d.multiplyBy((19 - l) / 2 / l); p[i] = p[i].subtract(skyv); p[j] = p[j].add(skyv); flyttet = true; }
+          }
+          const d = p[i].subtract(midt), l = d.distanceTo([0, 0]);
+          if (l < 24) { p[i] = midt.add(l < .5 ? L.point(-24, 0) : d.multiplyBy(24 / l)); flyttet = true; }
+        }
+        if (!flyttet) break;
+      }
+      merker.forEach((m, i) => m.setLatLng(kart.containerPointToLatLng(p[i])));
+    };
+    kart.on("zoomend", spre);
+    kart.fitBounds(punkter, { paddingTopLeft: [40, 60], paddingBottomRight: [40, 50] });
+    spre();
+    el.addEventListener("click", e => {
+      const lenke = e.target.closest("[data-tilhotell]");
+      if (lenke) { e.preventDefault(); tilKort(lenke.dataset.tilhotell); }
+    });
+  }
+  return async () => {
+    const el = $("#hotellKart");
+    if (!el) return;
+    if (kart) { kart.invalidateSize(); return; }
+    try { await lastLeaflet(); } catch { el.innerHTML = '<p class="kart-feil muted">Kartet kunne ikke lastes.</p>'; return; }
+    if (!kart) lag(el);
+  };
+})();
+
 /* ============ Infobokser og tips ============ */
 function visInfo(k) {
   if (!C.info[k]) return;
@@ -690,7 +804,7 @@ document.addEventListener("click", e => {
   // Knapp som åpner en bolk i «Praktisk info» og ruller dit
   const tilBolk = e.target.closest("[data-bolk]");
   if (tilBolk) { const b = $("#bolk-" + tilBolk.dataset.bolk); if (b) { b.open = true; rull(b); } return; }
-  if (e.target.closest("[data-hoteller]")) { $("#hotellDlg").showModal(); $("#hotellDlg").scrollTop = 0; return; }
+  if (e.target.closest("[data-hoteller]")) { $("#hotellDlg").showModal(); $("#hotellDlg").scrollTop = 0; visHotellKart(); return; }
   const lukk = e.target.closest("[data-lukk]");
   if (lukk) lukk.closest("dialog").close();
 });

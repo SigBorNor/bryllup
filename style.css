@@ -241,6 +241,38 @@ h4{font-weight:500;font-size:.9375rem;letter-spacing:.08em;text-transform:upperc
 .overnatting-del{font-size:.9375rem;line-height:1.65}
 .overnatting-del h4{font-size:1rem;margin-bottom:.35rem}
 .overnatting-del .knapp-linje{margin-top:1rem}
+/* Kartet øverst i hotelloversikten */
+.hotell-kart-ramme{margin:1.5rem 0 2rem}
+.hotell-kart{height:28rem;background:#E9E5DF;border:1px solid var(--tynn);position:relative;z-index:0;isolation:isolate;font:inherit}
+.hotell-kart .leaflet-tile-pane{filter:sepia(.18) saturate(.9)}
+.kart-forklaring{display:flex;flex-wrap:wrap;align-items:center;gap:.35rem 1.5rem;margin-top:.75rem;font-size:.875rem}
+.kart-forklaring > span{display:inline-flex;align-items:center;gap:.45rem}
+.prikk{display:inline-block;width:14px;height:14px;border-radius:50%;border:2px solid #fff;box-shadow:0 0 0 1px rgba(0,0,0,.12)}
+.prikk.avtale{background:#4F7356}
+.prikk.andre{background:#B08A6E}
+.forklaring-hjerte{width:13px;height:16px;fill:#A8475A}
+.kart-hint{flex-basis:100%}
+.kun-touch{display:none}
+@media (hover:none){.kun-hover{display:none}.kun-touch{display:inline}}
+.leaflet-marker-icon.kart-hjerte{background:#fff;border-radius:50%;box-shadow:0 1px 4px rgba(60,50,52,.35)}
+.leaflet-marker-icon.kart-hjerte svg{position:absolute;left:50%;top:50%;width:15px;height:19px;transform:translate(-50%,-44%);fill:#A8475A}
+.leaflet-tooltip.kart-navn{background:none;border:0;box-shadow:none;padding:0;font:600 .9375rem var(--f-serif);color:var(--ink);text-shadow:0 0 3px #fff,0 0 3px #fff,0 0 6px #fff}
+.leaflet-tooltip.kart-navn::before{display:none}
+.kart-info{font:400 .875rem/1.5 var(--f-serif);color:var(--ink)}
+.leaflet-tooltip.kart-info{width:15rem;white-space:normal;padding:.6rem .8rem;border:1px solid var(--tynn);border-radius:0;box-shadow:0 4px 14px rgba(60,50,52,.18)}
+.kart-info.leaflet-popup .leaflet-popup-content-wrapper{border-radius:0}
+.kart-info.leaflet-popup .leaflet-popup-content{margin:.7rem .9rem;font:inherit}
+.kart-info strong{display:block;font-size:.9375rem}
+.kart-sted{display:block;color:var(--muted);font-size:.8125rem;margin-bottom:.35rem}
+.kart-avtale{display:block}
+.kart-mer{display:block;margin-top:.4rem;color:var(--muted);font-size:.8125rem}
+.leaflet-container a.kart-mer{color:var(--ink)}
+.hotell-kart .leaflet-control-attribution{font-size:.6875rem;background:rgba(255,255,255,.75)}
+.kart-feil{padding:1rem}
+.hotell{scroll-margin-top:5rem}
+.hotell.blink{animation:blink 1.6s ease-out}
+@keyframes blink{0%,30%{background:var(--green)}100%{background:transparent}}
+
 .hotell-gruppe{margin:2.25rem 0 0;font-size:.8125rem;letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}
 #hotellInnhold > .hotell-gruppe:first-of-type{margin-top:0}
 .hotell-gruppe + .hotell-liste{margin-top:.5rem}
@@ -475,3 +507,6 @@ input.invalid{border-color:var(--danger);outline:1px solid var(--danger)}
 .for-dag .under-tittel{margin:0 0 1rem}
 /* Navnetrekket over innholdsfortegnelsen vises bare i sidemenyen på PC */
 @media (max-width:71.99rem){.toc-navn{display:none}}
+
+/* Hotellkartet på mobil */
+@media (max-width:47.99rem){ .hotell-kart{height:19rem} .kart-forklaring{gap:.25rem 1rem} }
