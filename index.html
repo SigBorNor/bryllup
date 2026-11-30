@@ -144,7 +144,7 @@ const C = {
     },
     taler: {
       tittel: "Taler og overraskelser",
-      tekst: ["Ønsker du å holde tale, eller har du en overraskelse på lur? Gi beskjed til toastmaster. Navn og kontaktinformasjon kommer."]
+      tekst: ["Ønsker du å holde tale, eller har du en overraskelse på lur? Gi beskjed til toastmaster på toastmaster@sofieogsigve.no."]
     },
     gaver: {
       tittel: "Ønsker",
@@ -512,7 +512,9 @@ const $ = (s, el = document) => el.querySelector(s);
 const esc = v => String(v ?? "").replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 // Tekst kan være én streng eller en liste med avsnitt
 const liste = t => [].concat(t ?? []).filter(Boolean);
-const avsnitt = t => liste(t).map(x => `<p>${esc(x).replace(/\n/g, "<br>")}</p>`).join("");
+// E-postadresser i tekstene blir klikkbare lenker
+const epostLenker = h => h.replace(/[\w.+-]+@[\w-]+(\.[\w-]+)+/g, e => `<a href="mailto:${e}">${e}</a>`);
+const avsnitt = t => liste(t).map(x => `<p>${epostLenker(esc(x)).replace(/\n/g, "<br>")}</p>`).join("");
 const flat = t => liste(t).join(" ");
 const kr = n => Number(n).toLocaleString("nb-NO");
 const CFG = window.CONFIG || {};

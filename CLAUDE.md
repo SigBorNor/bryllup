@@ -18,7 +18,7 @@ Kontekst for den som jobber videre med siden, menneske eller Claude. Les dette f
   - `C.hoteller` er hotellene i bolken «Hoteller og rabattordning» (pitch, avtale, booking, nettside, kartsøk). `avtaleOmrade: true` legger hotellet under «Hoteller med avtale» øverst. De andre vises under «Andre hoteller». Knappen i hotellboksen under «Dagen før dagen» åpner den samme overliggende visningen.
   - `C.kart.steder` er listen under kartet (Vielse, Krogerup, Humlebæk Kirke, Humlebæk Stasjon). Hvert sted har en kartnål i samme farge som i Google My Maps (`farge`, symbol `ikon`: hjerte, hus, kirke eller tog) og lenker til punktet i My Maps-kartet (`viewer?mid=…&ll=lat,lng&z=17`). Koordinatene er hentet fra en KML-eksport av kartet 23.11.2026. Flyttes et punkt i My Maps, må `lat`/`lng` endres her også. Symbolene er tegnet etter betydning; ikonbildene fra Google kunne ikke hentes.
   - `C.tips` er tipsene som åpnes fra tipsboksen under «Dagen før dagen» og fra Praktisk info. `bilde: null` gir kort uten bilde. Ett tips kan ha én lenke (`lenke`, `lenkeTekst`) eller flere (`lenker: [{ lenke, lenkeTekst }]`).
-  - Tekstfelt tåler både én streng og en liste med avsnitt.
+  - Tekstfelt tåler både én streng og en liste med avsnitt. E-postadresser i tekstene blir automatisk klikkbare (`epostLenker`).
 - **Mobilvisning (under 48rem):** egen blokk nederst i `style.css`. PC-visningen påvirkes ikke. `.kun-mobil` vises bare på mobil, `.kun-pc` bare på større skjermer. På mobil:
   - Invitasjonsboksen øverst i Om oss (`C.kortFortalt`): midtstilt tekst uten bakgrunn (gyllen bakgrunn og bølgekanter er prøvd og tatt bort igjen), med svarfrist, svarknapp og «+ Legg bryllupet i kalenderen» (lørdagen fra `C.dager`). Den samme invitasjonsblokken (`#svar`, klassen `invitasjon`) står under Svalbard-bildet på PC, med `sommer-terrasse-borg` til høyre (klassen `kun-pc`), og begge er skjult på mobil. Bilder i `.kun-pc` regnes ikke som «brukt», så de vises i karusellen på mobil. Begge legger lørdagen i kalenderen (svarfristen legges ikke lenger i kalenderen).
   - Kortere tekster: `C.bryllupsdagen.tekstMobil` og `C.dageneForIntroMobil`. Endres langteksten, bør kortteksten sjekkes også.
@@ -60,7 +60,7 @@ Kontekst for den som jobber videre med siden, menneske eller Claude. Les dette f
 - Ikke legg hemmeligheter i repoet. Det er offentlig.
 
 ## Åpne punkter
-- [ ] Tekster som er plassholdere: taler (toastmaster og kontakt), gaver
+- [ ] Tekster som er plassholdere: gaver (toastmaster nås på toastmaster@sofieogsigve.no, lagt inn 30.11.2026)
 - [ ] Hoteller (`C.hoteller`), per 17.11.2026: Comwell Portside bekreftet med 15 rom, bookingkode kommer. Tilbud på Comwell Borupgaard er bedt om. Frihavnen: gjestene booker på e-post (bookingkode kun ved stor interesse). Nybogaard: ingen avtale, gjestene booker selv på nett. Villa Brinkly har ikke svart på spørsmål sendt 14.11
 - [ ] Bilder til tipsene (`C.tips.liste[].bilde`)
 - [ ] Håndskriftfont (`fonts/HAD-Script.woff2`) og delingsbilde (`media/deling.jpg`)
