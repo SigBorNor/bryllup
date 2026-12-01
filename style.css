@@ -244,7 +244,7 @@ h4{font-weight:500;font-size:.9375rem;letter-spacing:.08em;text-transform:upperc
 /* Kartet øverst i hotelloversikten */
 .hotell-kart-ramme{margin:1.5rem 0 2rem;position:relative}
 .hotell-kart{height:28rem;background:#E9E5DF;border:1px solid var(--tynn);position:relative;z-index:0;isolation:isolate;font:inherit}
-.hotell-kart .leaflet-tile-pane{filter:grayscale(.55) sepia(.2) contrast(.92) brightness(1.04)}   /* demper fargene i OpenStreetMap-kartet */
+.hotell-kart .leaflet-tile-pane,.sted-kart .leaflet-tile-pane{filter:grayscale(.55) sepia(.2) contrast(.92) brightness(1.04)}   /* demper fargene i OpenStreetMap-kartet */
 .kart-forklaring{display:flex;flex-wrap:wrap;align-items:center;gap:.35rem 1.5rem;margin-top:.75rem;font-size:.875rem}
 .kart-forklaring > span{display:inline-flex;align-items:center;gap:.45rem}
 .prikk{display:inline-block;width:14px;height:14px;border-radius:50%;border:2px solid #fff;box-shadow:0 0 0 1px rgba(0,0,0,.12)}
@@ -264,7 +264,7 @@ h4{font-weight:500;font-size:.9375rem;letter-spacing:.08em;text-transform:upperc
 .kart-sted{display:block;color:var(--muted);font-size:.8125rem;margin-bottom:.35rem}
 .kart-avtale{display:block}
 .kart-mer{display:inline-block;margin-top:.45rem;color:var(--ink);font-size:.8125rem}
-.hotell-kart .leaflet-control-attribution{font-size:.6875rem;background:rgba(255,255,255,.75)}
+.hotell-kart .leaflet-control-attribution,.sted-kart .leaflet-control-attribution{font-size:.6875rem;background:rgba(255,255,255,.75)}
 .kart-feil{padding:1rem}
 .hotell{scroll-margin-top:5rem}
 .hotell.blink{animation:blink 1.6s ease-out}
@@ -304,19 +304,24 @@ h4{font-weight:500;font-size:.9375rem;letter-spacing:.08em;text-transform:upperc
 .bred img{width:100%;aspect-ratio:21/9;object-fit:cover}
 
 /* Kart */
-.map-frame{background:var(--yellow);padding:.9rem}
-#kart{display:block;width:100%;height:28rem;border:0;background:#efece4}
-@media (max-width:40rem){#kart{height:24rem}}
-.kart-lenke{margin-top:.75rem;font-size:.9375rem}
+/* Kartet nederst (Leaflet, samme stil som hotellkartet) */
+.kart-verktoy{display:flex;flex-wrap:wrap;align-items:center;gap:.5rem 1.5rem;margin-bottom:.9rem}
+.kart-verktoy .kart-forklaring{margin-top:0}
+.kart-bryter{font:inherit;font-size:.9375rem;color:var(--ink);background:var(--blue);border:1px solid var(--ink);padding:.45rem 1rem;cursor:pointer}
+.kart-bryter[aria-pressed="true"]{background:#fff}
+.kart-bryter:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+.kart-ramme{position:relative}
+.sted-kart{height:28rem;background:#E9E5DF;border:1px solid var(--tynn);position:relative;z-index:0;isolation:isolate;font:inherit}
+.leaflet-marker-icon.kart-naal svg{display:block;width:26px;height:35px;filter:drop-shadow(0 1px 1.5px rgba(60,50,52,.35))}
 .pins{list-style:none;margin:1.75rem 0 0;padding:0;display:grid;gap:1.25rem}
 @media (min-width:36rem){.pins{grid-template-columns:repeat(2,1fr)}}
 @media (min-width:56rem){.pins{grid-template-columns:repeat(4,1fr)}}
-.pin{display:grid;grid-template-columns:22px 1fr;gap:.65rem;align-items:start;color:inherit;text-decoration:none}
+.pin{display:grid;grid-template-columns:22px 1fr;gap:.65rem;align-items:start;color:inherit;text-decoration:none;font:inherit;text-align:left;background:none;border:0;padding:0;cursor:pointer;width:100%}
 .pin-ikon{width:22px;height:29px;display:block;transition:transform .15s}
-a.pin:hover .pin-ikon{transform:translateY(-2px)}
+.pin:hover .pin-ikon{transform:translateY(-2px)}
 .pin-navn,.pin-info{display:block}
-a.pin .pin-navn{text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:3px}
-a.pin:hover .pin-navn{text-decoration-thickness:2px}
+.pin .pin-navn{text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:3px}
+.pin:hover .pin-navn{text-decoration-thickness:2px}
 .pin-info{font-size:.9375rem;margin-top:.15rem}
 
 .fot{padding:2rem 0 4.5rem;text-align:center}
@@ -491,8 +496,7 @@ input.invalid{border-color:var(--danger);outline:1px solid var(--danger)}
   #karusell li.brukt{display:none}
 
   /* Lavere kart og én linje per sted */
-  #kart{height:18rem}
-  .map-frame{padding:.6rem}
+  .sted-kart{height:20rem}
   .pins{margin-top:1.25rem;gap:.75rem 1rem;grid-template-columns:1fr 1fr}
   .pin{align-items:center;gap:.5rem;grid-template-columns:18px 1fr}
   .pin-ikon{width:18px;height:24px}

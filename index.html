@@ -255,11 +255,11 @@ const C = {
 
   // Kartet er et Google My Maps-kart. Punktene endres i Google My Maps, ikke her.
   // mid er ID-en fra innbyggingskoden (…/embed?mid=XXXX).
-  // steder: listen under kartet. Hvert sted lenker til punktet i Google My Maps-kartet.
+  // steder: kartnålene i kartet nederst og listen under det. Et trykk i listen zoomer inn på stedet i kartet.
   //   ikon: hjerte, hus, kirke eller tog. farge: samme farge som punktet har i kartet.
   //   Koordinatene er hentet fra kartet (eksportert som KML 23.11.2026). Flyttes et punkt i kartet, må lat/lng endres her også.
   kart: {
-    mid: "13C9RRyiU2JKMPV5xLLmOFeS4qf_4Pbg",
+    mid: "13C9RRyiU2JKMPV5xLLmOFeS4qf_4Pbg",   // Google My Maps-kartet (brukes ikke lenger på siden, bare som kilde for koordinatene)
     steder: [
       { navn: "Vielse", info: "Gl. Strandvej 153. På stranden om været tillater det.", lat: 55.9523668, lng: 12.5338197, farge: "#C2185B", ikon: "hjerte" },
       { navn: "Krogerup", info: "Fest, overnatting og brunsj. Krogerupvej 13, 3050 Humlebæk", lat: 55.9735247, lng: 12.5342723, farge: "#F9A825", ikon: "hus" },
@@ -405,8 +405,18 @@ const C = {
     <!-- Kart -->
     <section class="seksjon" id="kart-seksjon" data-toc="Kart" aria-labelledby="h-kart">
       <h2 id="h-kart">Kart</h2>
-      <div class="map-frame"><iframe id="kart" title="Kart over Humlebæk med stedene for bryllupet" loading="lazy" referrerpolicy="no-referrer-when-downgrade" allowfullscreen></iframe></div>
-      <p class="kart-lenke"><a id="kartLenke" target="_blank" rel="noopener">Åpne kartet i Google Maps ↗</a></p>
+      <div class="kart-verktoy">
+        <button type="button" class="kart-bryter" id="visHoteller" aria-pressed="false" aria-controls="stedKart">Vis hoteller</button>
+        <span class="kart-forklaring" id="stedForklaring" hidden>
+          <span><i class="prikk avtale" aria-hidden="true"></i>Hoteller med avtale</span>
+          <span><i class="prikk andre" aria-hidden="true"></i>Andre hoteller</span>
+          <span class="muted">Zoom inn ved hjertet for å se stedene i Humlebæk.</span>
+        </span>
+      </div>
+      <div class="kart-ramme">
+        <div class="sted-kart" id="stedKart" role="region" aria-label="Kart over stedene for bryllupet"></div>
+        <div class="kart-boks" id="stedBoks" hidden></div>
+      </div>
       <ul class="pins" id="pins"></ul>
     </section>
 
@@ -699,9 +709,11 @@ $("#tipsListe").innerHTML = C.tips.liste.map(t => `
     ${[...(t.lenke ? [t] : []), ...liste(t.lenker)].map(l => `<p><a href="${esc(l.lenke)}" target="_blank" rel="noopener">${esc(l.lenkeTekst || "Les mer")} ↗</a></p>`).join("")}
   </li>`).join("");
 
-/* ============ Hotellkart (Leaflet, lastes først når hotelloversikten åpnes) ============ */
-const visHotellKart = (() => {
-  let kart, laster;
+/* ============ Kart (Leaflet) ============
+   Brukes av hotellkartet i hotelloversikten og kartet nederst på siden.
+   Leaflet lastes først når et av kartene trengs. Bakgrunnskart fra OpenStreetMap. */
+const Kart = (() => {
+  let laster;
   const lastLeaflet = () => laster ||= new Promise((ok, feil) => {
     const css = document.createElement("link");
     css.rel = "stylesheet"; css.href = "vendor/leaflet/leaflet.css";
@@ -710,77 +722,111 @@ const visHotellKart = (() => {
     document.head.append(css, js);
   });
   const FARGE = { avtale: "#4F7356", andre: "#B08A6E" };
+  // Kartnål i samme stil som i Google My Maps: farget nål med hvitt symbol.
+  const NAAL = "M12 0C5.4 0 0 5.2 0 11.6 0 20.3 12 32 12 32s12-11.7 12-20.4C24 5.2 18.6 0 12 0z";
+  const SYMBOL = {
+    hjerte: "M6 11S0 7.2 0 3.6C0 1.6 1.5 0 3.3 0 4.5 0 5.5.7 6 1.7 6.5.7 7.5 0 8.7 0 10.5 0 12 1.6 12 3.6 12 7.2 6 11 6 11z",
+    hus: "M6 0 0 5h1.6v6h3.2V7.5h2.4V11h3.2V5H12z",
+    kirke: "M5.3 0h1.4v1.6h1.5V3H6.7v1.6L10 7v5H7.5V9.2h-3V12H2V7l3.3-2.4V3H3.8V1.6h1.5z",
+    tog: "M2 1.5C2 .7 2.7 0 3.5 0h5c.8 0 1.5.7 1.5 1.5V8c0 .8-.7 1.5-1.5 1.5L10 12H8.6L7.2 9.5H4.8L3.4 12H2l1.5-2.5C2.7 9.5 2 8.8 2 8zM3.5 1.8v3h5v-3zM4 6.6a.9.9 0 1 0 0 1.8.9.9 0 0 0 0-1.8zM8 6.6a.9.9 0 1 0 0 1.8.9.9 0 0 0 0-1.8z"
+  };
+  const nal = (farge, ikon, kl = "pin-ikon") => `<svg class="${kl}" viewBox="0 0 24 32" aria-hidden="true"><path fill="${esc(farge)}" d="${NAAL}"/>${SYMBOL[ikon] ? `<path fill="#fff" fill-rule="evenodd" transform="translate(6 5.5)" d="${SYMBOL[ikon]}"/>` : ""}</svg>`;
   const km = (a, b) => {   // avstand i luftlinje
     const r = x => x * Math.PI / 180, dLat = r(b.lat - a.lat), dLng = r(b.lng - a.lng);
     const h = Math.sin(dLat / 2) ** 2 + Math.cos(r(a.lat)) * Math.cos(r(b.lat)) * Math.sin(dLng / 2) ** 2;
     return 6371 * 2 * Math.asin(Math.sqrt(h));
   };
-  const tilKort = i => {
-    const kortet = $("#hotell-" + i);
-    if (!kortet) return;
-    kortet.scrollIntoView({ behavior: redusert ? "auto" : "smooth", block: "start" });
-    kortet.classList.remove("blink"); void kortet.offsetWidth; kortet.classList.add("blink");
-  };
-  function lag(el) {
+
+  /* el: kartet. boks: infoboksen (ligger utenfor kartet, i samme ramme, så den ikke klippes).
+     steder: kartnålene (C.kart.steder). Når de finnes, vises de når man er zoomet inn, og hjertet når man er zoomet ut.
+     hoteller: om hotellene vises fra start. detaljer(i): «Se detaljer» på et hotell. */
+  function lag(el, boks, { steder = [], hoteller = true, detaljer, detaljerTekst = "Se detaljer ↓" }) {
     const hover = matchMedia("(hover: hover)").matches;
     const b = C.hotellKart.bryllup;
-    kart = L.map(el, { scrollWheelZoom: false, dragging: !L.Browser.mobile, zoomSnap: 0.25, attributionControl: true });
+    const kart = L.map(el, { scrollWheelZoom: false, dragging: !L.Browser.mobile, zoomSnap: 0.25 });
     kart.attributionControl.setPrefix(false);
     // Bakgrunnskart fra OpenStreetMap (gratis, uten nøkkel; krediteringen må stå). Fargene dempes i style.css.
     L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", {
       maxZoom: 19,
       attribution: '© <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a>'
     }).addTo(kart);
-    const punkter = [[b.lat, b.lng]], merker = [];
-    // Infoboksen: ligger over kartet (ikke inni det), så den ikke klippes i kanten.
-    // På PC vises den når musepekeren er over et hotell, og den blir stående mens pekeren er i boksen.
-    const boks = $("#kartBoks");
+
+    // ---- infoboksen ----
     let timer;
     const skjul = () => { clearTimeout(timer); boks.hidden = true; };
     const skjulSnart = () => { clearTimeout(timer); timer = setTimeout(skjul, 300); };
-    const visBoks = m => {
+    const visBoks = (html, latlng, hoydeOver) => {
       clearTimeout(timer);
-      boks.innerHTML = m.info + (hover ? "" : '<button type="button" class="kart-lukk" aria-label="Lukk">×</button>');
+      boks.innerHTML = html + (hover ? "" : '<button type="button" class="kart-lukk" aria-label="Lukk">×</button>');
       boks.hidden = false;
-      const pt = kart.latLngToContainerPoint(m.getLatLng());
+      const pt = kart.latLngToContainerPoint(latlng).add([el.offsetLeft, el.offsetTop]);
       const bredde = boks.offsetWidth, hoyde = boks.offsetHeight, rammeB = el.offsetWidth;
-      const over = pt.y - hoyde - 14 >= -40;   // helst over prikken, ellers under
-      boks.style.left = Math.max(0, Math.min(rammeB - bredde, pt.x - bredde / 2)) + "px";
-      boks.style.top = (over ? pt.y - hoyde - 14 : pt.y + 14) + "px";
-      boks.classList.toggle("under", !over);
+      const over = pt.y - hoydeOver - hoyde - 10 >= el.offsetTop - 40;   // helst over punktet, ellers under
+      boks.style.left = Math.max(el.offsetLeft, Math.min(el.offsetLeft + rammeB - bredde, pt.x - bredde / 2)) + "px";
+      boks.style.top = (over ? pt.y - hoydeOver - hoyde - 10 : pt.y + 14) + "px";
+    };
+    const koble = (lag, html, hoydeOver, klikk) => {
+      if (hover) {
+        lag.on("mouseover", () => visBoks(html(), lag.getLatLng(), hoydeOver));
+        lag.on("mouseout", skjulSnart);
+        if (klikk) lag.on("click", klikk);
+      } else {
+        lag.on("click", e => { L.DomEvent.stopPropagation(e); visBoks(html(), lag.getLatLng(), hoydeOver); });
+      }
     };
     boks.addEventListener("mouseenter", () => clearTimeout(timer));
     boks.addEventListener("mouseleave", () => hover && skjulSnart());
-    boks.addEventListener("click", e => { if (e.target.closest(".kart-lukk")) skjul(); });
+    boks.addEventListener("click", e => {
+      if (e.target.closest(".kart-lukk")) return skjul();
+      const lenke = e.target.closest("[data-tilhotell]");
+      if (lenke && detaljer) { e.preventDefault(); skjul(); detaljer(+lenke.dataset.tilhotell); }
+    });
+    kart.on("movestart zoomstart click", skjul);
+
+    // ---- hotellene ----
+    const hotellLag = L.layerGroup(), merker = [];
     C.hoteller.forEach((h, i) => {
       if (h.lat == null) return;
-      punkter.push([h.lat, h.lng]);
       const m = L.circleMarker([h.lat, h.lng], {
-        radius: 8, weight: 2, color: "#fff", bubblingMouseEvents: false, fillColor: h.avtaleOmrade ? FARGE.avtale : FARGE.andre, fillOpacity: 1
-      }).addTo(kart);
+        radius: 8, weight: 2, color: "#fff", bubblingMouseEvents: false,
+        fillColor: h.avtaleOmrade ? FARGE.avtale : FARGE.andre, fillOpacity: 1
+      }).addTo(hotellLag);
       m.ekte = L.latLng(h.lat, h.lng); merker.push(m);
-      const avstand = Math.round(km(h, b));
-      m.info = `<strong>${esc(h.navn)}</strong><span class="kart-sted">${esc(h.sted)} · ca. ${avstand} km fra Krogerup</span>
+      const html = () => `<strong>${esc(h.navn)}</strong><span class="kart-sted">${esc(h.sted)} · ca. ${Math.round(km(h, b))} km fra Krogerup</span>
         ${h.avtaleOmrade ? `<span class="kart-avtale"><b>Avtale:</b> ${esc(h.avtale)}</span>` : ""}
-        <a class="kart-mer" href="#hotell-${i}" data-tilhotell="${i}">Se detaljer ↓</a>`;
-      if (hover) {
-        m.on("mouseover", () => visBoks(m));
-        m.on("mouseout", skjulSnart);
-        m.on("click", () => tilKort(i));
-      } else {
-        m.on("click", e => { L.DomEvent.stopPropagation(e); visBoks(m); });
-      }
+        <a class="kart-mer" href="#hotell-${i}" data-tilhotell="${i}">${detaljerTekst}</a>`;
+      koble(m, html, 8, detaljer && (() => detaljer(i)));
     });
-    // Hjertet der bryllupet er
-    const hjerte = L.divIcon({ className: "kart-hjerte", iconSize: [28, 28], iconAnchor: [14, 14],
-      html: '<svg viewBox="0 0 64 80" aria-hidden="true"><use href="#hjerte" width="64" height="80"/></svg>' });
-    L.marker([b.lat, b.lng], { icon: hjerte, keyboard: false, interactive: false, zIndexOffset: 1000 }).addTo(kart)
+
+    // ---- stedene (kartnåler) ----
+    const stedLag = L.layerGroup(), naaler = [];
+    steder.forEach(st => {
+      if (st.lat == null) return;
+      const ikon = L.divIcon({ className: "kart-naal", iconSize: [26, 35], iconAnchor: [13, 35], html: nal(st.farge, st.ikon, "") });
+      const m = L.marker([st.lat, st.lng], { icon: ikon, keyboard: false, bubblingMouseEvents: false }).addTo(stedLag);
+      const vei = `https://www.google.com/maps/dir/?api=1&destination=${st.lat},${st.lng}`;
+      koble(m, () => `<strong>${esc(st.navn)}</strong>${st.info ? `<span class="kart-avtale">${esc(st.info)}</span>` : ""}
+        <a class="kart-mer" href="${vei}" target="_blank" rel="noopener">Veibeskrivelse ↗</a>`, 35);
+      naaler.push(m);
+    });
+
+    // ---- hjertet der bryllupet er (vises når man er zoomet ut) ----
+    const hjerte = L.marker([b.lat, b.lng], { keyboard: false, interactive: false, zIndexOffset: 1000,
+      icon: L.divIcon({ className: "kart-hjerte", iconSize: [28, 28], iconAnchor: [14, 14],
+        html: '<svg viewBox="0 0 64 80" aria-hidden="true"><use href="#hjerte" width="64" height="80"/></svg>' }) })
       .bindTooltip(`<strong>${esc(b.navn)}</strong>`, { permanent: true, direction: "right", offset: [12, 0], className: "kart-navn" });
+
+    const visNaaler = () => naaler.length && kart.getZoom() >= 12.5;
+    const oppdaterLag = () => {
+      if (visNaaler()) { stedLag.addTo(kart); hjerte.remove(); }
+      else { stedLag.remove(); hjerte.addTo(kart); }
+    };
     // Hoteller som ligger så tett at prikkene dekker hverandre (eller hjertet), skyves litt fra hverandre på skjermen.
     // Den ekte plasseringen endres ikke, og ved innzooming står de der de skal.
     const spre = () => {
       merker.forEach(m => m.setLatLng(m.ekte));
-      const midt = kart.latLngToContainerPoint([b.lat, b.lng]);
+      if (!kart.hasLayer(hotellLag)) return;
+      const midt = kart.hasLayer(hjerte) ? kart.latLngToContainerPoint([b.lat, b.lng]) : null;
       const p = merker.map(m => kart.latLngToContainerPoint(m.ekte));
       for (let runde = 0; runde < 30; runde++) {
         let flyttet = false;
@@ -790,28 +836,55 @@ const visHotellKart = (() => {
             if (l < 19) { if (l < .5) { d = L.point(1, 0); l = 1; }
               const skyv = d.multiplyBy((19 - l) / 2 / l); p[i] = p[i].subtract(skyv); p[j] = p[j].add(skyv); flyttet = true; }
           }
-          const d = p[i].subtract(midt), l = d.distanceTo([0, 0]);
-          if (l < 24) { p[i] = midt.add(l < .5 ? L.point(-24, 0) : d.multiplyBy(24 / l)); flyttet = true; }
+          if (midt) {
+            const d = p[i].subtract(midt), l = d.distanceTo([0, 0]);
+            if (l < 24) { p[i] = midt.add(l < .5 ? L.point(-24, 0) : d.multiplyBy(24 / l)); flyttet = true; }
+          }
         }
         if (!flyttet) break;
       }
       merker.forEach((m, i) => m.setLatLng(kart.containerPointToLatLng(p[i])));
     };
-    kart.on("zoomend", spre);
-    kart.on("movestart zoomstart click", skjul);
-    kart.fitBounds(punkter, { paddingTopLeft: [40, 60], paddingBottomRight: [40, 50] });
-    spre();
-    boks.addEventListener("click", e => {
-      const lenke = e.target.closest("[data-tilhotell]");
-      if (lenke) { e.preventDefault(); skjul(); tilKort(lenke.dataset.tilhotell); }
-    });
+    kart.on("zoomend", () => { oppdaterLag(); spre(); });
+
+    const tilpass = () => {
+      const pkt = [[b.lat, b.lng], ...naaler.map(n => n.getLatLng())];
+      if (kart.hasLayer(hotellLag)) merker.forEach(m => pkt.push(m.ekte));
+      kart.fitBounds(pkt, { paddingTopLeft: [40, 60], paddingBottomRight: [40, 50], maxZoom: 14.5 });
+      oppdaterLag(); spre();
+    };
+    const visHoteller = paa => { skjul(); paa ? hotellLag.addTo(kart) : hotellLag.remove(); tilpass(); };
+    if (hoteller) hotellLag.addTo(kart);
+    tilpass();
+
+    return {
+      kart, visHoteller, oppdater: () => kart.invalidateSize(),
+      // Zoomer inn på et sted og viser infoboksen (brukes av listen under kartet)
+      fokus: i => {
+        const n = naaler[i]; if (!n) return;
+        kart.setView(n.getLatLng(), 15, { animate: !redusert });
+        setTimeout(() => n.fire(hover ? "mouseover" : "click"), redusert ? 0 : 350);
+      }
+    };
   }
+  return { lastLeaflet, lag, nal };
+})();
+
+/* ---- Hotellkartet i hotelloversikten ---- */
+const visHotellKart = (() => {
+  let k;
+  const tilKort = i => {
+    const kortet = $("#hotell-" + i);
+    if (!kortet) return;
+    kortet.scrollIntoView({ behavior: redusert ? "auto" : "smooth", block: "start" });
+    kortet.classList.remove("blink"); void kortet.offsetWidth; kortet.classList.add("blink");
+  };
   return async () => {
     const el = $("#hotellKart");
     if (!el) return;
-    if (kart) { kart.invalidateSize(); return; }
-    try { await lastLeaflet(); } catch { el.innerHTML = '<p class="kart-feil muted">Kartet kunne ikke lastes.</p>'; return; }
-    if (!kart) lag(el);
+    if (k) return k.oppdater();
+    try { await Kart.lastLeaflet(); } catch { el.innerHTML = '<p class="kart-feil muted">Kartet kunne ikke lastes.</p>'; return; }
+    if (!k) k = Kart.lag(el, $("#kartBoks"), { detaljer: tilKort });
   };
 })();
 
@@ -908,27 +981,44 @@ $("#kfKal").onclick = () => {
 };
 $("#kfIcs").onclick = () => lastNedIcs([bryllupHendelse], "bryllup-sofie-sigve.ics");
 
-/* ============ Kart ============ */
+/* ============ Kart nederst på siden ============ */
 (function () {
-  const mid = encodeURIComponent(C.kart.mid || "");
-  $("#kart").src = `https://www.google.com/maps/d/embed?mid=${mid}&ehbc=2E312F`;
-  $("#kartLenke").href = `https://www.google.com/maps/d/viewer?mid=${mid}`;
-  // Kartnål i samme stil som i Google My Maps: farget nål med hvitt symbol.
-  const NAAL = "M12 0C5.4 0 0 5.2 0 11.6 0 20.3 12 32 12 32s12-11.7 12-20.4C24 5.2 18.6 0 12 0z";
-  const SYMBOL = {
-    hjerte: "M6 11S0 7.2 0 3.6C0 1.6 1.5 0 3.3 0 4.5 0 5.5.7 6 1.7 6.5.7 7.5 0 8.7 0 10.5 0 12 1.6 12 3.6 12 7.2 6 11 6 11z",
-    hus: "M6 0 0 5h1.6v6h3.2V7.5h2.4V11h3.2V5H12z",
-    kirke: "M5.3 0h1.4v1.6h1.5V3H6.7v1.6L10 7v5H7.5V9.2h-3V12H2V7l3.3-2.4V3H3.8V1.6h1.5z",
-    tog: "M2 1.5C2 .7 2.7 0 3.5 0h5c.8 0 1.5.7 1.5 1.5V8c0 .8-.7 1.5-1.5 1.5L10 12H8.6L7.2 9.5H4.8L3.4 12H2l1.5-2.5C2.7 9.5 2 8.8 2 8zM3.5 1.8v3h5v-3zM4 6.6a.9.9 0 1 0 0 1.8.9.9 0 0 0 0-1.8zM8 6.6a.9.9 0 1 0 0 1.8.9.9 0 0 0 0-1.8z"
-  };
-  $("#pins").innerHTML = C.kart.steder.map(s => {
-    const lenke = s.lat != null ? `https://www.google.com/maps/d/viewer?mid=${mid}&ll=${s.lat},${s.lng}&z=17` : "";
-    const ikon = `<svg class="pin-ikon" viewBox="0 0 24 32" aria-hidden="true"><path fill="${esc(s.farge)}" d="${NAAL}"/>${SYMBOL[s.ikon] ? `<path fill="#fff" fill-rule="evenodd" transform="translate(6 5.5)" d="${SYMBOL[s.ikon]}"/>` : ""}</svg>`;
+  const steder = C.kart.steder;
+  let k;
+  // Listen under kartet: et trykk zoomer inn på stedet i kartet over
+  $("#pins").innerHTML = steder.map((s, i) => {
     const tekst = `<span><span class="pin-navn">${esc(s.navn)}</span>${s.info ? `<span class="pin-info muted">${esc(s.info)}</span>` : ""}</span>`;
-    return lenke
-      ? `<li><a class="pin" href="${esc(lenke)}" target="_blank" rel="noopener" aria-label="${esc(s.navn)}, vis i kartet">${ikon}${tekst}</a></li>`
-      : `<li><span class="pin">${ikon}${tekst}</span></li>`;
+    return `<li><button type="button" class="pin" data-sted="${i}" aria-label="${esc(s.navn)}, vis i kartet">${Kart.nal(s.farge, s.ikon)}${tekst}</button></li>`;
   }).join("");
+  const start = async () => {
+    if (k) return k;
+    try { await Kart.lastLeaflet(); } catch { $("#stedKart").innerHTML = '<p class="kart-feil muted">Kartet kunne ikke lastes.</p>'; return; }
+    k ||= Kart.lag($("#stedKart"), $("#stedBoks"), {
+      steder, hoteller: false, detaljerTekst: "Se detaljer →",
+      // «Se detaljer» på et hotell åpner hotelloversikten og ruller til hotellet
+      detaljer: i => { $("#hotellDlg").showModal(); visHotellKart(); setTimeout(() => {
+        const kortet = $("#hotell-" + i); if (!kortet) return;
+        kortet.scrollIntoView({ block: "start" }); kortet.classList.remove("blink"); void kortet.offsetWidth; kortet.classList.add("blink");
+      }, 50); }
+    });
+    return k;
+  };
+  // Leaflet lastes først når kartet nærmer seg skjermen
+  new IntersectionObserver((e, o) => { if (e.some(x => x.isIntersecting)) { o.disconnect(); start(); } }, { rootMargin: "400px" }).observe($("#stedKart"));
+  $("#visHoteller").onclick = async () => {
+    const knapp = $("#visHoteller"), paa = knapp.getAttribute("aria-pressed") !== "true";
+    const kk = await start(); if (!kk) return;
+    knapp.setAttribute("aria-pressed", paa);
+    knapp.textContent = paa ? "Skjul hoteller" : "Vis hoteller";
+    $("#stedForklaring").hidden = !paa;
+    kk.visHoteller(paa);
+  };
+  $("#pins").addEventListener("click", async e => {
+    const knapp = e.target.closest("[data-sted]"); if (!knapp) return;
+    const kk = await start(); if (!kk) return;
+    $("#stedKart").scrollIntoView({ behavior: redusert ? "auto" : "smooth", block: "center" });
+    setTimeout(() => kk.fokus(+knapp.dataset.sted), redusert ? 0 : 300);
+  });
 })();
 
 /* ============ Bildekarusell ============ */
