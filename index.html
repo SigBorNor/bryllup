@@ -57,7 +57,7 @@ const C = {
 
   // Tidslinjen. «dag» settes på første punkt hver dag.
   tidslinje: [
-    { dag: "Lørdag 17. juli", tid: "13:00", tittel: "Vielse", sted: "Gl Strandvej 153" },
+    { dag: "Lørdag 17. juli", tid: "12:00", tittel: "Vielse", sted: "På stranden ved Gl. Strandvej 153" },
     { tid: "15:30", tittel: "Velkomstbobler", sted: "Utenfor Krogerup Højskole" },
     { tid: "17:30", tittel: "Middag", sted: "Krogerup Højskole" },
     { tid: "Etter middag", tittel: "Fest og dans", sted: "Krogerup Højskole" },
@@ -69,9 +69,9 @@ const C = {
 
   // «Dagen før dagen» (fredag). dato vises ved siden av overskriften.
   dagenFor: { dato: "16. juli" },
-  // Kortere intro som vises på mobil i stedet for teksten under.
-  dageneForIntroMobil: "Vi inviterer først og fremst til bryllup lørdag til søndag, men mange vil kanskje komme tidligere. Er dere i området, blir det en uformell sammenkomst fredag ettermiddag, dagen før dagen.",
-  dageneForIntro: "Vi inviterer først og fremst til bryllup og bryllupsfest lørdag til søndag. Samtidig ser vi for oss at flere har lyst til å tilbringe litt mer tid rundt Humlebæk eller i København, og det synes vi er veldig hyggelig! For dere som er i området, inviterer vi til en lavterskel sammenkomst fredag ettermiddag, dagen før dagen.",
+  // Kortere intro som vises på mobil i stedet for teksten under. Tom = samme tekst på mobil.
+  dageneForIntroMobil: "",
+  dageneForIntro: "For dere som allerede er i Danmark på fredagen inviterer vi til en uformell sammenkomst på dagtid for å glede oss til den store dagen sammen. Vi kommer med mer informasjon når det nærmer seg.",
 
   // Den grønne boksen til høyre for teksten over, og kolonnen «Dagene rundt» under «Overnatting» i Praktisk info. Knappen åpner hotelloversikten.
   dageneForHotell: "Om dere vil være i området noen dager før bryllupet så ordner dere med overnatting selv. Vi har ordnet rabattordning på noen fine hoteller i området her.",
@@ -81,12 +81,13 @@ const C = {
   // Dagene. forDagen: true = vises under «Dagen før dagen». undertittel = liten tekst under tittelen.
   dager: [
     { id: "fre", fane: "Fre 16.", dato: "20270716", forDagen: true,
-      tittel: "Fredag 16. juli", undertittel: "Vi møtes og hygger oss",
-      tekst: "Vi som allerede er i Danmark møtes, blir kjent, spiser, drikker og hygger oss. Informasjon om dette kommer litt senere.",
-      rader: [["Tid", "Ettermiddag"], ["Sted", "I eller rundt Humlebæk"]],
+      // rader: Tid og Sted rett under introen i «Dagen før dagen». tekst brukes i kalenderhendelsen.
+      tittel: "Fredag 16. juli",
+      tekst: "Uformell sammenkomst på dagtid. Mer informasjon kommer når det nærmer seg.",
+      rader: [["Tid", "Dagtid fredag 16. juli"], ["Sted", "I eller rundt Humlebæk"]],
       kalender: "Sammenkomst før bryllupet (Sofie & Sigve)" },
     { id: "lor", fane: "Lør 17.", dato: "20270717",
-      tittel: "Bryllupsdagen", tekst: "Vielse 13:00, første skål 15:30, middag 17:30, fest etter middag.",
+      tittel: "Bryllupsdagen", tekst: "Vielse 12:00, første skål 15:30, middag 17:30, fest etter middag.",
       kalender: "Bryllup Sofie & Sigve" },
     { id: "son", fane: "Søn 18.", dato: "20270718",
       tittel: "Brunsj", tekst: "Brunsj på Krogerup Højskole kl. 10:00.",
@@ -132,13 +133,13 @@ const C = {
   info: {
     dresscode: {
       tittel: "Dresscode",
-      tekst: ["Sommerlig og pyntet til bryllup i skandinavisk sommervær. Vi håper antrekket både passer med litt sand mellom tærne, en bedre middag og timevis med dansing ut over kvelden."]
+      tekst: ["Sommerlig og pyntet til bryllup i skandinavisk sommervær. Vi håper antrekket både passer med litt sand mellom tærne, en fin middag og timevis med dansing ut over kvelden."]
     },
     overnatting: {
       tittel: "Overnatting på Krogerup",
       kort: "Rom på Krogerup Højskole natt til søndag.",
       tekst: [
-        "Etter festen på lørdag er det mulig å overnatte på Høyskolen til søndag. Rommene er enkle, men komfortable. Det er for det meste enkeltsenger (kan nok dyttes sammen <3) med toalett og dusj på gangen. Partnere får rom sammen."
+        "Etter festen på lørdag er det mulig å overnatte på Høyskolen til søndag. Rommene er enkle, men komfortable med toalett og dusj på gangen. Partnere får rom sammen. Brudeparet overnatter også her."
       ],
       pris: 650, prisNote: "per person. Inkluderer håndkle og sengetøy."
     },
@@ -152,7 +153,7 @@ const C = {
     },
     reise: {
       tittel: "Reise til Humlebæk",
-      tekst: ["Mange veier fører til Humlebæk. Vi anbefaler å kjøre eller ta tog via Helsingborg med fergen over til Helsingør. Vil man reise via København er det en kort og fin tog- eller kjøretur derifra og opp til Humlebæk."]
+      tekst: ["Mange veier fører til Humlebæk. Vi anbefaler å kjøre eller ta tog via Helsingborg med fergen over til Helsingør. Vil man reise via København er det en kort og fin tog- eller kjøretur opp til Humlebæk."]
     },
     brunsj: {
       tittel: "Brunsj søndag",
@@ -261,7 +262,7 @@ const C = {
   kart: {
     mid: "13C9RRyiU2JKMPV5xLLmOFeS4qf_4Pbg",   // Google My Maps-kartet (brukes ikke lenger på siden, bare som kilde for koordinatene)
     steder: [
-      { navn: "Vielse", info: "Gl. Strandvej 153. På stranden om været tillater det.", lat: 55.9523668, lng: 12.5338197, farge: "#C2185B", ikon: "hjerte" },
+      { navn: "Vielse", info: "På stranden ved Gl. Strandvej 153, kl. 12:00, om været tillater det.", lat: 55.9523668, lng: 12.5338197, farge: "#C2185B", ikon: "hjerte" },
       { navn: "Krogerup", info: "Fest, overnatting og brunsj. Krogerupvej 13, 3050 Humlebæk", lat: 55.9735247, lng: 12.5342723, farge: "#F9A825", ikon: "hus" },
       { navn: "Humlebæk Kirke", info: "Her blir vielsen hvis vi må trekke inn.", lat: 55.9716662, lng: 12.5420613, farge: "#C2185B", ikon: "kirke" },
       { navn: "Humlebæk Stasjon", info: "Tog langs kysten fra København og Helsingør", lat: 55.9637419, lng: 12.5334078, farge: "#795548", ikon: "tog" }
@@ -628,14 +629,9 @@ if (C.dageneForIntroMobil) {
 $("#forDato").textContent = C.dagenFor.dato;
 $("#forHotell").textContent = C.dageneForHotell;
 $("#forTips").textContent = C.dageneForTips;
-$("#forDager").innerHTML = C.dager.filter(d => d.forDagen).map(d => `
-  <article class="for-dag">
-    <h3>${esc(d.tittel)}</h3>
-    ${d.undertittel ? `<p class="kort-dag under-tittel">${esc(d.undertittel)}</p>` : ""}
-    ${avsnitt(d.tekst)}
-    ${d.rader?.length ? `<dl>${d.rader.map(([k, v]) => `<dt>${esc(k)}</dt><dd>${esc(v)}</dd>`).join("")}</dl>` : ""}
-    ${d.visTips ? tipsKnapp : ""}
-  </article>`).join("");
+// Tid og sted for fredagen står rett under introen
+$("#forDager").innerHTML = C.dager.filter(d => d.forDagen && d.rader?.length).map(d => `
+  <dl class="for-rader">${d.rader.map(([k, v]) => `<dt>${esc(k)}</dt><dd>${esc(v)}</dd>`).join("")}</dl>`).join("");
 
 const kartSok = q => "https://www.google.com/maps/search/?api=1&query=" + encodeURIComponent(q);
 const hotellKort = h => `
@@ -1094,7 +1090,7 @@ function personKort(i, arv) {
       ${tilvalg("brunsj", "Brunsj", "søn")}
     </div>
     <div class="torfre ja-only">
-      <p>${i ? "Blir gjesten med på sammenkomsten fredag ettermiddag, dagen før dagen?" : "Vi er glade for at du kommer i bryllupet vårt! Vet du allerede om du blir med på sammenkomsten fredag ettermiddag, dagen før dagen?"}</p>
+      <p>${i ? "Blir gjesten med på sammenkomsten på dagtid fredag, dagen før dagen?" : "Vi er glade for at du kommer i bryllupet vårt! Vet du allerede om du blir med på sammenkomsten på dagtid fredag, dagen før dagen?"}</p>
       ${dag("fredag", "Fredag 16. juli")}
     </div>`;
 

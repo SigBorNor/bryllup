@@ -209,10 +209,9 @@ h4{font-weight:500;font-size:.9375rem;letter-spacing:.08em;text-transform:upperc
 .for-topp .ingress{margin-bottom:0}
 @media (min-width:56rem){.for-topp{grid-template-columns:minmax(0,38rem) minmax(16rem,22rem);justify-content:space-between}}
 .for-bokser{display:grid;gap:1.25rem}
-.for-dag{margin-top:2rem;padding-top:1.75rem;border-top:1px solid var(--tynn);max-width:38rem}
+.for-rader{display:grid;grid-template-columns:max-content 1fr;column-gap:1.5rem;row-gap:.25rem;margin:1.25rem 0 0;max-width:38rem}
+.for-rader dd{margin:0}
 .kort-dag{font-size:.8125rem;letter-spacing:.09em;text-transform:uppercase;color:var(--muted);margin-bottom:.5rem}
-.for-dag dl{display:grid;grid-template-columns:max-content 1fr;column-gap:1.5rem;margin:1rem 0 0}
-.for-dag dd{margin:0}
 .merknad{margin-top:2rem;font-size:.9375rem;font-style:italic;color:var(--muted)}
 .for-hotell{background:var(--green);border:1px solid var(--linje);padding:1.1rem 1.25rem 1.25rem;font-size:.9375rem;line-height:1.65}
 .for-hotell .info-knapp{margin-top:.9rem;background:var(--felt);font-size:.9375rem}
@@ -504,8 +503,6 @@ input.invalid{border-color:var(--danger);outline:1px solid var(--danger)}
 }
 
 /* Liten tekst under dagstittelen i «Torsdag og fredag» */
-.for-dag h3{margin-bottom:.15rem}
-.for-dag .under-tittel{margin:0 0 1rem}
 /* Navnetrekket over innholdsfortegnelsen vises bare i sidemenyen på PC */
 @media (max-width:71.99rem){.toc-navn{display:none}}
 
