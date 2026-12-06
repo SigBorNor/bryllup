@@ -336,6 +336,7 @@ h4{font-weight:500;font-size:.9375rem;letter-spacing:.08em;text-transform:upperc
 .fot{padding:2rem 0 4.5rem;text-align:center}
 .fot p{color:var(--muted);margin:0}
 .fot .navnetrekk{width:12rem;margin:0 auto}
+.fot .fot-takk{margin-top:2.5rem;font-size:.8125rem;opacity:.75}   /* liten, dus takk nederst */
 
 /* Flytende svarknapp: vises når den vanlige knappen ikke er på skjermen */
 .floating{position:fixed;right:1.25rem;bottom:calc(1.25rem + env(safe-area-inset-bottom,0px));margin:0;z-index:20;box-shadow:0 6px 18px rgba(60,50,52,.18)}
