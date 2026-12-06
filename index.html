@@ -173,7 +173,7 @@ const C = {
     // «Overnatting» har to kolonner: «Bryllupet» viser C.info.overnatting, «Dagene rundt» viser C.dageneForHotell.
     // Knappen i «Dagene rundt» åpner hotelloversikten (C.hoteller), med hotellTekst som innledning.
     { id: "overnatting", tittel: "Overnatting", visOvernatting: true,
-      hotellTekst: ["Øverst er hotellene der vi har fått en avtale for gjestene våre. Under ligger andre hoteller i området. Prisene er i danske kroner."] },
+      hotellTekst: ["Hovedavtalen vår er med Comwell Borupgaard i Snekkersten, like nord for Humlebæk, og der håper vi at mange av gjestene vil bo. Under ligger flere hoteller i området, noen av dem med rabatt. Prisene er i danske kroner."] },
     { tittel: "Reise til området", tekstFra: "reise" },
     { tittel: "Ting å gjøre i området",
       tekst: ["Vi har samlet tips til ting å se og gjøre i og rundt Humlebæk."], visTips: true }
@@ -216,6 +216,15 @@ const C = {
   },
 
   hoteller: [
+    // hovedavtale: true = vises øverst, fremhevet og i full bredde, med knapp til bookingLenke.
+    { navn: "Comwell Borupgaard", sted: "Snekkersten", avtaleOmrade: true, hovedavtale: true,
+      tekst: "Herregårdshotell i en stor, privat park, fem minutter å gå fra Snekkersten stasjon og ti minutter fra stranden. Spa, restaurant og bar.",
+      avtale: "15 rom holdt av for gjestene våre 15.–18. juli. Standard dobbeltrom med frokost: 1598 kr per natt for én person og 1798 kr for to.",
+      booking: "Bestill med lenken under, der avtaleprisen og datoene er lagt inn. Du velger selv hvilke netter du vil bo, og betaler på hotellet. Bestill senest 15. juni 2027 (30 dager før ankomst), etter det slippes rommene som ikke er bestilt.",
+      bookingLenke: "https://www.comwell.com/bookingkode?_bc=BC-SIGVE-SOFIE",
+      bookingLenkeEn: "https://www.comwell.com/en/bookingcode?_bc=BC-SIGVE-SOFIE",
+      nettside: "https://comwell.com/", kart: "Comwell Borupgaard, Nørrevej 80, 3070 Snekkersten",
+      lat: 56.0117378, lng: 12.5817833 },
     { navn: "Hotel Villa Brinkly", sted: "Snekkersten", avtaleOmrade: true,
       tekst: "Lite og hyggelig hotell med ti rom, skog i bakhagen og tre minutter å gå til vannet.",
       avtale: "10 % rabatt ved to netter og 15 % ved tre netter.",
@@ -228,12 +237,6 @@ const C = {
       booking: "Send en e-post til hello@hotelfrihavnen.dk. Skriv hvilke netter dere vil bo, og at dere skal i bryllupet til Sofie og Sigve.",
       nettside: "https://hotelfrihavnen.dk/", kart: "Hotel Frihavnen, Århusgade 124B, 2150 Nordhavn",
       lat: 55.7088, lng: 12.5935 },
-    { navn: "Comwell Copenhagen Portside", sted: "Nordhavn, København", avtaleOmrade: true,
-      tekst: "Ved vannet i Nordhavn, to minutter fra metrostasjonen Orientkaj. Restaurant, bar og treningsrom.",
-      avtale: "15.–18. juli: 1398 kr for én person og 1598 kr for to per natt, med frokost. Samme pris alle netter.",
-      booking: "Med bookingkode. Koden kommer. Bestill senest 30 dager før ankomst for å få avtaleprisen.",
-      nettside: "https://comwell.com/", kart: "Comwell Copenhagen Portside, Alexandriagade 1, 2150 Nordhavn",
-      lat: 55.7114, lng: 12.5966 },
     { navn: "Hotel Nybogaard", sted: "Kvistgård, ved Humlebæk",
       tekst: "Gammel herregård ved Simon's Golf Club, like innenfor Humlebæk. Hotellgjester kan bestille starttid på golfbanen.",
       avtale: "Ingen rabatt, men hotellet hadde åtte ledige rom bryllupshelgen da vi spurte: dobbeltrom 1450 kr og suiter 1850 kr per natt. Frokost kommer i tillegg.",
@@ -635,14 +638,15 @@ $("#forDager").innerHTML = C.dager.filter(d => d.forDagen && d.rader?.length).ma
 
 const kartSok = q => "https://www.google.com/maps/search/?api=1&query=" + encodeURIComponent(q);
 const hotellKort = h => `
-    <li class="hotell" id="hotell-${C.hoteller.indexOf(h)}">
-      <p class="kort-dag">${esc(h.sted)}</p>
+    <li class="hotell${h.hovedavtale ? " hotell-hoved" : ""}" id="hotell-${C.hoteller.indexOf(h)}">
+      <p class="kort-dag">${h.hovedavtale ? "Hovedavtale · " : ""}${esc(h.sted)}</p>
       <h4>${esc(h.navn)}</h4>
       <p>${esc(h.tekst)}</p>
       <dl>
         <dt>${h.avtaleOmrade ? "Avtale" : "Pris"}</dt><dd>${esc(h.avtale)}</dd>
         <dt>Booking</dt><dd>${esc(h.booking)}</dd>
       </dl>
+      ${h.bookingLenke ? `<p class="hotell-bestill"><a class="btn" href="${esc(h.bookingLenke)}" target="_blank" rel="noopener">Bestill rom med avtalepris ↗</a>${h.bookingLenkeEn ? ` <a class="muted" href="${esc(h.bookingLenkeEn)}" target="_blank" rel="noopener">In English ↗</a>` : ""}</p>` : ""}
       <p class="hotell-lenker">
         ${h.nettside ? `<a href="${esc(h.nettside)}" target="_blank" rel="noopener">Nettside ↗</a>` : ""}
         ${h.kart ? `<a href="${esc(kartSok(h.kart))}" target="_blank" rel="noopener">Vis i kart ↗</a>` : ""}
@@ -653,7 +657,7 @@ const hotellGruppe = (tittel, liste) => liste.length ? `
   <ul class="hotell-liste">${liste.map(hotellKort).join("")}
   </ul>` : "";
 const hotellHtml = () =>
-  hotellGruppe("Hoteller med avtale", C.hoteller.filter(h => h.avtaleOmrade)) +
+  hotellGruppe("Hoteller med avtale", [...C.hoteller.filter(h => h.hovedavtale), ...C.hoteller.filter(h => h.avtaleOmrade && !h.hovedavtale)]) +
   hotellGruppe("Andre hoteller", C.hoteller.filter(h => !h.avtaleOmrade));
 const overnattingHtml = b => {
   $("#hotellInnhold").innerHTML = `<p class="ingress">${liste(b.hotellTekst).map(esc).join(" ")}</p>
@@ -784,7 +788,7 @@ const Kart = (() => {
     C.hoteller.forEach((h, i) => {
       if (h.lat == null) return;
       const m = L.circleMarker([h.lat, h.lng], {
-        radius: 8, weight: 2, color: "#fff", bubblingMouseEvents: false,
+        radius: h.hovedavtale ? 10 : 8, weight: 2, color: "#fff", bubblingMouseEvents: false,
         fillColor: h.avtaleOmrade ? FARGE.avtale : FARGE.andre, fillOpacity: 1
       }).addTo(hotellLag);
       m.ekte = L.latLng(h.lat, h.lng); merker.push(m);

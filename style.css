@@ -282,6 +282,14 @@ h4{font-weight:500;font-size:.9375rem;letter-spacing:.08em;text-transform:upperc
 .hotell dt{color:var(--muted)}
 .hotell dd{margin:0}
 .hotell-lenker{display:flex;flex-wrap:wrap;gap:.25rem 1.5rem;margin-top:.75rem}
+/* Hovedavtalen: øverst, i full bredde, i en grønn boks med bestillingsknapp */
+.hotell.hotell-hoved{grid-column:1 / -1;background:var(--green);border:1px solid var(--linje);padding:1.4rem 1.5rem 1.5rem;margin-bottom:1rem}
+.hotell-hoved h4{font-size:1.1875rem}
+.hotell-hoved .kort-dag{color:var(--ink)}
+.hotell-hoved dl{max-width:44rem}
+.hotell-bestill{display:flex;flex-wrap:wrap;align-items:center;gap:.75rem 1.5rem;margin-top:1.1rem}
+.hotell-bestill .btn{font-size:1rem;padding:.85rem 1.2rem}
+.hotell-bestill .muted{font-size:.9375rem}
 
 /* Tre bilder på rad */
 .trio{display:grid;grid-template-columns:repeat(3,1fr);gap:.9rem}
